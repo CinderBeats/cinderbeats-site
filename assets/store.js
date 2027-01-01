@@ -109,13 +109,12 @@
     var extra = l.sizes.reduce(function (n, s) { return n + (UP[s] || 0); }, 0);
     return p.price + extra;
   }
-  function lineShirts(l) { return (ALL[l.id].shirts || 1) * l.qty; }
   function totals() {
     var sub = cart.reduce(function (n, l) { return n + lineUnit(l) * l.qty; }, 0);
-    var shirts = cart.reduce(function (n, l) { return n + lineShirts(l); }, 0);
     var discount = promo === "CAMPFIRE10" ? Math.round(sub * 0.1) : 0;
-    var ship = shirts === 0 ? 0 : 495 + 220 * (shirts - 1);
-    return { sub: sub, discount: discount, ship: ship, shirts: shirts, total: sub - discount + ship };
+    var total = sub - discount;
+    var freeShip = cart.length > 0 && total >= 5000;
+    return { sub: sub, discount: discount, freeShip: freeShip, untilFree: Math.max(0, 5000 - total), total: total };
   }
   function count() { return cart.reduce(function (n, l) { return n + l.qty; }, 0); }
 
@@ -240,8 +239,13 @@
     var dRow = drawer.querySelector(".cd-discount-row");
     dRow.hidden = !t.discount;
     drawer.querySelector(".cd-discount").textContent = "−" + money(t.discount);
-    drawer.querySelector(".cd-ship").textContent = money(t.ship);
+    drawer.querySelector(".cd-ship").textContent = !cart.length ? "—" : t.freeShip ? "FREE" : "Calculated at checkout";
     drawer.querySelector(".cd-total").textContent = money(t.total);
+    var shipNote = drawer.querySelector(".cd-ship-note");
+    shipNote.hidden = !cart.length;
+    drawer.querySelector(".cd-ship-progress").textContent = !cart.length ? "" : t.freeShip ? "Your order qualifies for FREE shipping." : "Add " + money(t.untilFree) + " more for FREE shipping (orders $50+)";
+    drawer.querySelector(".cd-ship-detail").textContent = t.freeShip ? "All items in your cart ship together in one combined package." : "One combined shipping rate is calculated by your location at checkout.";
+    drawer.querySelector(".cd-total-note").textContent = !cart.length ? "" : t.freeShip ? "Plus tax at checkout" : "Plus shipping & tax at checkout";
     drawer.querySelector(".promo-msg").textContent = promo ? "CAMPFIRE10 applied: 10% off the subtotal." : "";
   }
 

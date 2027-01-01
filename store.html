@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Literata:ital,wght@0,400;0,500;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/store.css">
+<link rel="stylesheet" href="assets/store.css?v=free-shipping-50">
 
 </head>
 <body>
@@ -55,9 +55,12 @@
 <div class="cd-row cd-discount-row" hidden><span>Discount</span><b class="cd-discount">−$0.00</b></div>
 <div class="cd-row"><span>Estimated Shipping</span><b class="cd-ship">$0.00</b></div>
 <div class="cd-row"><span>Estimated Tax</span><b>At checkout</b></div>
-<p class="cd-note">Exact tax is calculated at checkout. US standard shipping is $4.95 for the first tee, plus $2.20 for each additional tee.</p>
+<div class="cd-ship-note" aria-live="polite"><p class="cd-ship-progress"></p><p class="cd-note cd-ship-detail"></p></div>
+<p class="cd-note">Exact tax is calculated at checkout.</p>
 <div class="cd-row"><span>Estimated Total</span><b class="cd-total">$0.00</b></div>
+<p class="cd-note cd-total-note" style="text-align:right"></p>
 <button type="button" class="btn btn-fill cd-checkout">Checkout</button>
+<p class="cd-note" style="text-align:center">One cart, one checkout for all your items.</p>
 <p class="checkout-notice" role="status" hidden></p>
 </div>
 </aside>
@@ -65,7 +68,7 @@
 <div class="pd-overlay" id="pd-overlay" hidden></div>
 <div class="product-view" id="product-view" role="dialog" aria-modal="true" aria-label="Product details" hidden><div class="pv-card"></div></div>
 <script src="assets/site.js"></script>
-<script src="assets/store.js?v=individual-flat20"></script>
+<script src="assets/store.js?v=free-shipping-50"></script>
 <script data-goatcounter="https://cinderbeats.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
