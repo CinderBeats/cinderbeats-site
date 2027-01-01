@@ -34,6 +34,16 @@
       img: "img/merch/drop-in-my-dm-front.webp",
       zoom: "img/merch/drop-in-my-dm-lg.webp",
       desc: "Front-only black support tee with italic \"Drop in my DM\", sleek tilted smartphone design with Cinder's campfire Twitch message and scannable Discord QR code."
+    },
+    logo: {
+      id: "logo",
+      kind: "tee",
+      name: "CinderBeats Logo Tee — $20 Support Tee",
+      short: "CinderBeats Logo Tee",
+      price: 2000,
+      img: "img/merch/cinderbeats-logo-front.webp",
+      zoom: "img/merch/cinderbeats-logo-lg.webp",
+      desc: "Front-only black support tee featuring the official CinderBeats flame-dot logo with ember glow, a heartbeat pulse heart divider, Twitch.tv/CinderBeats, and \"Music on All Platforms\"."
     }
   };
   var BUNDLES = {
@@ -44,10 +54,11 @@
       price: 5499,
       save: "Save $5",
       shirts: 3,
-      fixed: ["vanilla", "low", "dm"],
+      choose: 3,
+      defaults: ["vanilla", "low", "dm"],
       img: "img/merch/bundle-3-tee.webp",
       zoom: "img/merch/bundle-3-tee.webp",
-      desc: "One of each approved $20 Support Tee: Vanilla Goes..., Keep It on the Low, and Drop in my DM. $54.99 instead of $60.00. Choose a size for each shirt. 2XL adds $2 and 3XL adds $4 per shirt."
+      desc: "Pick any three $20 Support Tees, including the CinderBeats Logo Tee, for $54.99 instead of $60.00. Choose a size for each shirt. 2XL adds $2 and 3XL adds $4 per shirt."
     },
     duo: {
       id: "duo",
@@ -157,17 +168,17 @@
   function renderMain() {
     var html = "";
     if (view === "featured") {
-      html = "<h2>Featured packages</h2><p class=\"store-lead\">Support-tee bundles, plus the three approved one-sided tees.</p>" +
+      html = "<h2>Featured packages</h2><p class=\"store-lead\">Support-tee bundles, plus four one-sided tees.</p>" +
         '<div class="product-grid">' + card(BUNDLES.pack3) + card(BUNDLES.duo) + "</div>" +
         '<div class="quick-links"><button type="button" class="btn btn-out" data-view="support">Shop $20 Support Tees</button></div>' +
         '<h2 style="margin-top:28px">$20 Support Tees</h2><div class="product-grid">' +
-        card(TEES.vanilla) + card(TEES.low) + card(TEES.dm) + "</div>";
+        Object.keys(TEES).map(function (id) { return card(TEES[id]); }).join("") + "</div>";
     } else if (view === "support" || view === "clothing") {
       html = "<h2>Support Tees ($20)</h2><p class=\"store-lead\">One-sided black tees. $20.00 for S–XL, $22.00 for 2XL, $24.00 for 3XL.</p>" +
-        '<div class="product-grid">' + card(TEES.vanilla) + card(TEES.low) + card(TEES.dm) + "</div>";
+        '<div class="product-grid">' + Object.keys(TEES).map(function (id) { return card(TEES[id]); }).join("") + "</div>";
     } else if (view === "all") {
       html = "<h2>All products</h2><p class=\"store-lead\">Approved support tees and featured packages.</p>" +
-        '<div class="product-grid">' + card(BUNDLES.pack3) + card(BUNDLES.duo) + card(TEES.vanilla) + card(TEES.low) + card(TEES.dm) + "</div>";
+        '<div class="product-grid">' + card(BUNDLES.pack3) + card(BUNDLES.duo) + Object.keys(TEES).map(function (id) { return card(TEES[id]); }).join("") + "</div>";
     } else {
       var title = view === "hoodies" ? "Hoodies & Crop Tops" : view === "stuffies" ? "Stuffies & Cuddables" : "Hats";
       html = '<div class="coming-panel"><h2>' + title + '</h2><p>Coming soon.</p><div class="quick-links" style="justify-content:center"><button type="button" class="btn btn-out" data-view="support">See Support Tees</button></div></div>';
@@ -186,7 +197,7 @@
   }
 
   function designOptions(selected) {
-    return ["vanilla", "low", "dm"].map(function (id) {
+    return Object.keys(TEES).map(function (id) {
       return '<option value="' + id + '"' + (id === selected ? " selected" : "") + ">" + esc(TEES[id].short) + "</option>";
     }).join("");
   }
@@ -207,7 +218,7 @@
         return '<div class="field"><div class="flabel">' + esc(TEES[id].short) + " size</div>" + sizeButtons(String(i), draft.sizes[i]) + "</div>";
       }).join("") + "</div>";
     } else {
-      picks = '<div class="bundle-picks">' + [0, 1].map(function (i) {
+      picks = '<div class="bundle-picks">' + draft.sizes.map(function (_, i) {
         return '<div class="field"><label for="pick-' + i + '">Shirt ' + (i + 1) + '</label><select id="pick-' + i + '" data-pick="' + i + '">' + designOptions(draft.designs[i]) + "</select></div>" +
           '<div class="field"><div class="flabel">Shirt ' + (i + 1) + " size</div>" + sizeButtons(String(i), draft.sizes[i]) + "</div>";
       }).join("") + "</div>";
@@ -233,7 +244,10 @@
     var p = ALL[id];
     if (p.kind === "tee") draft = { sizes: ["M"], qty: 1, designs: [id] };
     else if (p.fixed) draft = { sizes: p.fixed.map(function () { return "M"; }), qty: 1, designs: p.fixed.slice() };
-    else draft = { sizes: ["M", "M"], qty: 1, designs: ["vanilla", "low"] };
+    else {
+      var defaults = (p.defaults || ["vanilla", "low"]).slice();
+      draft = { sizes: defaults.map(function () { return "M"; }), qty: 1, designs: defaults };
+    }
     renderProduct();
     pv.hidden = false;
     pvOverlay.hidden = false;
@@ -252,7 +266,7 @@
   function lineDetail(l) {
     var p = ALL[l.id];
     if (p.kind === "tee") return "Size " + l.sizes[0];
-    var designs = l.designs || p.fixed || [];
+    var designs = l.designs || p.fixed || p.defaults || [];
     return designs.map(function (id, i) { return TEES[id].short + " · " + l.sizes[i]; }).join("; ");
   }
 
