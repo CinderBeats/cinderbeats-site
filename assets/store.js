@@ -44,6 +44,16 @@
       img: "img/merch/cinderbeats-logo-front.webp",
       zoom: "img/merch/cinderbeats-logo-lg.webp",
       desc: "Front-only black support tee featuring the official CinderBeats flame-dot logo with ember glow, a heartbeat pulse heart divider, Twitch.tv/CinderBeats, and \"Music on All Platforms\"."
+    },
+    swing: {
+      id: "swing",
+      kind: "tee",
+      name: "I Swing / My Own Way Tee — $20 Support Tee",
+      short: "I Swing / My Own Way",
+      price: 2000,
+      img: "img/merch/i-swing-front.webp",
+      zoom: "img/merch/i-swing-lg.webp",
+      desc: "Front-only black support tee featuring Cinder on a swing with \"I Swing / My Own Way\", the official CinderBeats logo, and \"Music Available on All Platforms\"."
     }
   };
   var BUNDLES = {
@@ -168,7 +178,7 @@
   function renderMain() {
     var html = "";
     if (view === "featured") {
-      html = "<h2>Featured packages</h2><p class=\"store-lead\">Support-tee bundles, plus four one-sided tees.</p>" +
+      html = "<h2>Featured packages</h2><p class=\"store-lead\">Support-tee bundles, plus five one-sided tees.</p>" +
         '<div class="product-grid">' + card(BUNDLES.pack3) + card(BUNDLES.duo) + "</div>" +
         '<div class="quick-links"><button type="button" class="btn btn-out" data-view="support">Shop $20 Support Tees</button></div>' +
         '<h2 style="margin-top:28px">$20 Support Tees</h2><div class="product-grid">' +
