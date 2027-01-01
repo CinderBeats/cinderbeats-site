@@ -3,7 +3,7 @@
   var KEY = "cb_support_cart_v1";
   var PROMO_KEY = "cb_support_promo_v1";
   var SIZES = ["S", "M", "L", "XL", "2XL", "3XL"];
-  var UP = { S: 0, M: 0, L: 0, XL: 0, "2XL": 200, "3XL": 400 };
+  var UP = { S: 0, M: 0, L: 0, XL: 0, "2XL": 0, "3XL": 0 };
   var TEES = {
     vanilla: {
       id: "vanilla",
@@ -56,36 +56,9 @@
       desc: "Front-only black support tee featuring Cinder on a swing with \"I Swing / My Own Way\", the official CinderBeats logo, and \"Music Available on All Platforms\"."
     }
   };
-  var BUNDLES = {
-    pack3: {
-      id: "pack3",
-      kind: "bundle",
-      name: "3-Tee Support Pack",
-      price: 5499,
-      save: "Save $5",
-      shirts: 3,
-      choose: 3,
-      defaults: ["vanilla", "low", "dm"],
-      img: "img/merch/bundle-3-tee.webp",
-      zoom: "img/merch/bundle-3-tee.webp",
-      desc: "Pick any three $20 Support Tees, including the CinderBeats Logo Tee, for $54.99 instead of $60.00. Choose a size for each shirt. 2XL adds $2 and 3XL adds $4 per shirt."
-    },
-    duo: {
-      id: "duo",
-      kind: "bundle",
-      name: "2-Tee Support Duo",
-      price: 3799,
-      save: "Save $2",
-      shirts: 2,
-      choose: 2,
-      img: "img/merch/bundle-2-tee.webp",
-      zoom: "img/merch/bundle-2-tee.webp",
-      desc: "Pick any two $20 Support Tees for $37.99 instead of $40.00. Choose a size for each shirt. 2XL adds $2 and 3XL adds $4 per shirt."
-    }
-  };
-  var ALL = Object.assign({}, TEES, BUNDLES);
+  var ALL = Object.assign({}, TEES);
 
-  var view = "featured";
+  var view = "support";
   var clothingOpen = true;
   var current = null;
   var draft = null;
@@ -116,7 +89,10 @@
   function loadCart() {
     try {
       var c = JSON.parse(localStorage.getItem(KEY) || "[]");
-      return Array.isArray(c) ? c.filter(validLine) : [];
+      if (!Array.isArray(c)) return [];
+      var valid = c.filter(validLine);
+      if (valid.length !== c.length) localStorage.setItem(KEY, JSON.stringify(valid));
+      return valid;
     } catch (e) { return []; }
   }
   function validLine(l) {
@@ -152,7 +128,7 @@
     return '<button type="button" class="btn btn-out side-toggle" id="side-toggle" aria-expanded="' + (side.classList.contains("open") ? "true" : "false") + '">Shop categories</button>' +
       '<div class="side-body">' +
       '<div class="side-label">Shop</div>' +
-      '<button type="button" class="side-btn' + (view === "featured" ? " active" : "") + '" data-view="featured">Featured Packages / Bundles</button>' +
+      '<button type="button" class="side-btn' + (view === "featured" ? " active" : "") + '" data-view="featured">Featured Packages / Bundles<span class="soon">Coming Soon</span></button>' +
       '<button type="button" class="side-group" data-clothing-toggle aria-expanded="' + (clothingOpen ? "true" : "false") + '"><span>Clothing</span><span class="chev" aria-hidden="true">›</span></button>' +
       '<div class="side-nest' + (clothingOpen ? " open" : "") + '">' +
       '<button type="button" class="side-sub' + (view === "support" ? " active" : "") + '" data-view="support">Support Tees ($20)</button>' +
@@ -165,11 +141,11 @@
   }
 
   function card(p) {
-    var price = p.kind === "bundle" ? money(p.price) : "$20.00";
-    var extra = p.kind === "bundle" ? '<span class="p-save">' + esc(p.save) + "</span>" : '<span class="p-tag">Front only · S–3XL</span>';
+    var price = "$20.00";
+    var extra = '<span class="p-tag">Front only · S–3XL</span>';
     return '<button type="button" class="pcard" data-open="' + p.id + '">' +
       '<img src="' + p.img + '" alt="' + esc(p.name) + '" width="700" height="525" loading="lazy">' +
-      '<span class="p-body"><span class="p-tag">' + (p.kind === "bundle" ? "Bundle" : "$20 Support Tees") + "</span>" +
+      '<span class="p-body"><span class="p-tag">' + "$20 Support Tees" + "</span>" +
       "<h3>" + esc(p.name) + "</h3>" +
       '<span class="p-price">' + price + "</span>" + extra +
       "</span></button>";
@@ -177,20 +153,14 @@
 
   function renderMain() {
     var html = "";
-    if (view === "featured") {
-      html = "<h2>Featured packages</h2><p class=\"store-lead\">Support-tee bundles, plus five one-sided tees.</p>" +
-        '<div class="product-grid">' + card(BUNDLES.pack3) + card(BUNDLES.duo) + "</div>" +
-        '<div class="quick-links"><button type="button" class="btn btn-out" data-view="support">Shop $20 Support Tees</button></div>' +
-        '<h2 style="margin-top:28px">$20 Support Tees</h2><div class="product-grid">' +
-        Object.keys(TEES).map(function (id) { return card(TEES[id]); }).join("") + "</div>";
-    } else if (view === "support" || view === "clothing") {
-      html = "<h2>Support Tees ($20)</h2><p class=\"store-lead\">One-sided black tees. $20.00 for S–XL, $22.00 for 2XL, $24.00 for 3XL.</p>" +
+    if (view === "support" || view === "clothing") {
+      html = "<h2>Support Tees ($20)</h2><p class=\"store-lead\">One-sided black tees. $20.00 for every size, S–3XL.</p>" +
         '<div class="product-grid">' + Object.keys(TEES).map(function (id) { return card(TEES[id]); }).join("") + "</div>";
     } else if (view === "all") {
-      html = "<h2>All products</h2><p class=\"store-lead\">Approved support tees and featured packages.</p>" +
-        '<div class="product-grid">' + card(BUNDLES.pack3) + card(BUNDLES.duo) + Object.keys(TEES).map(function (id) { return card(TEES[id]); }).join("") + "</div>";
+      html = "<h2>All products</h2><p class=\"store-lead\">One-sided black support tees. $20.00 for every size, S–3XL.</p>" +
+        '<div class="product-grid">' + Object.keys(TEES).map(function (id) { return card(TEES[id]); }).join("") + "</div>";
     } else {
-      var title = view === "hoodies" ? "Hoodies & Crop Tops" : view === "stuffies" ? "Stuffies & Cuddables" : "Hats";
+      var title = view === "featured" ? "Featured Packages / Bundles" : view === "hoodies" ? "Hoodies & Crop Tops" : view === "stuffies" ? "Stuffies & Cuddables" : "Hats";
       html = '<div class="coming-panel"><h2>' + title + '</h2><p>Coming soon.</p><div class="quick-links" style="justify-content:center"><button type="button" class="btn btn-out" data-view="support">See Support Tees</button></div></div>';
     }
     main.innerHTML = html;
@@ -199,17 +169,9 @@
 
   function sizeButtons(name, selected) {
     return '<div class="sizes" data-size-group="' + name + '">' + SIZES.map(function (s) {
-      var label = s + (UP[s] ? " · " + money(2000 + UP[s]) : "");
-      if (s === "2XL") label = "2XL · +$2";
-      if (s === "3XL") label = "3XL · +$4";
+      var label = s;
       return '<button type="button" class="size-btn" data-size="' + s + '" aria-pressed="' + (selected === s ? "true" : "false") + '">' + label + "</button>";
     }).join("") + "</div>";
-  }
-
-  function designOptions(selected) {
-    return Object.keys(TEES).map(function (id) {
-      return '<option value="' + id + '"' + (id === selected ? " selected" : "") + ">" + esc(TEES[id].short) + "</option>";
-    }).join("");
   }
 
   function draftPrice() {
@@ -220,24 +182,12 @@
 
   function renderProduct() {
     var p = ALL[current];
-    var picks = "";
-    if (p.kind === "tee") {
-      picks = '<div class="field"><div class="flabel">Size</div>' + sizeButtons("0", draft.sizes[0]) + "</div>";
-    } else if (p.fixed) {
-      picks = '<div class="bundle-picks">' + p.fixed.map(function (id, i) {
-        return '<div class="field"><div class="flabel">' + esc(TEES[id].short) + " size</div>" + sizeButtons(String(i), draft.sizes[i]) + "</div>";
-      }).join("") + "</div>";
-    } else {
-      picks = '<div class="bundle-picks">' + draft.sizes.map(function (_, i) {
-        return '<div class="field"><label for="pick-' + i + '">Shirt ' + (i + 1) + '</label><select id="pick-' + i + '" data-pick="' + i + '">' + designOptions(draft.designs[i]) + "</select></div>" +
-          '<div class="field"><div class="flabel">Shirt ' + (i + 1) + " size</div>" + sizeButtons(String(i), draft.sizes[i]) + "</div>";
-      }).join("") + "</div>";
-    }
+    var picks = '<div class="field"><div class="flabel">Size</div>' + sizeButtons("0", draft.sizes[0]) + "</div>";
     pv.querySelector(".pv-card").innerHTML =
       '<button type="button" class="pv-close" aria-label="Close product">&times;</button>' +
       '<div class="pv-grid"><div><button type="button" class="pv-photo" aria-label="Zoom product photo"><img src="' + p.zoom + '" alt="' + esc(p.name) + '"></button>' +
       '<p class="pv-help">Click the photo to zoom. Click again to reset.</p></div>' +
-      '<div class="pv-info"><div class="eyebrow">' + (p.kind === "bundle" ? "Featured package" : "Clothing · Support Tees") + "</div>" +
+      '<div class="pv-info"><div class="eyebrow">' + "Clothing · Support Tees" + "</div>" +
       "<h2>" + esc(p.name) + "</h2>" +
       '<div class="pv-price" id="pv-price">' + money(draftPrice()) + (p.save ? " · " + esc(p.save) : "") + "</div>" +
       '<p class="pv-desc">' + esc(p.desc) + "</p>" +
@@ -251,13 +201,7 @@
   function openProduct(id) {
     if (!ALL[id]) return;
     current = id;
-    var p = ALL[id];
-    if (p.kind === "tee") draft = { sizes: ["M"], qty: 1, designs: [id] };
-    else if (p.fixed) draft = { sizes: p.fixed.map(function () { return "M"; }), qty: 1, designs: p.fixed.slice() };
-    else {
-      var defaults = (p.defaults || ["vanilla", "low"]).slice();
-      draft = { sizes: defaults.map(function () { return "M"; }), qty: 1, designs: defaults };
-    }
+    draft = { sizes: ["M"], qty: 1, designs: [id] };
     renderProduct();
     pv.hidden = false;
     pvOverlay.hidden = false;
@@ -274,10 +218,7 @@
   }
 
   function lineDetail(l) {
-    var p = ALL[l.id];
-    if (p.kind === "tee") return "Size " + l.sizes[0];
-    var designs = l.designs || p.fixed || p.defaults || [];
-    return designs.map(function (id, i) { return TEES[id].short + " · " + l.sizes[i]; }).join("; ");
+    return "Size " + l.sizes[0];
   }
 
   function renderCart() {
@@ -427,13 +368,14 @@
   });
 
   function fromHash() {
-    var h = (location.hash || "#featured").slice(1);
+    var h = (location.hash || "#support").slice(1);
+    if (!location.hash) { view = "support"; renderMain(); return; }
     if (h.indexOf("product=") === 0) {
       var id = h.slice(8);
       if (ALL[id]) { openProduct(id); return; }
     }
     var allowed = { featured: 1, support: 1, clothing: 1, hoodies: 1, stuffies: 1, hats: 1, all: 1 };
-    view = allowed[h] ? h : "featured";
+    view = allowed[h] ? h : "support";
     renderMain();
   }
   window.addEventListener("hashchange", fromHash);
